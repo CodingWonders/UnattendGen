@@ -15,7 +15,7 @@ if exist "bin\release\net10.0" (
 cls
 
 echo UnattendGen Release Publish
-echo (c) 2024-2026. CodingWonders Software
+echo (c) 2024-2027. CodingWonders Software
 
 REM Publish Script Options
 REM ----------------------------------------------------------
@@ -28,6 +28,12 @@ REM   - Set to 1 to add compatibility
 REM   - Set to 0 to remove compatibility
 REM   After .NET either stops supporting Intel systems or macOS Tahoe, this option will be disabled
 set UNATTENDGEN_ADD_OSX_X64_COMPAT=1
+REM - This option adds compatibility for 32-bit Windows versions
+REM   - Set to 1 to add compatibility
+REM   - Set to 0 to remove compatibility
+REM   WOW64 compatibility is now optional on Server 2028 and (potentially) future Windows 11 releases,
+REM   and might be fully removed in the future
+set UNATTENDGEN_ADD_WINDOWS_X86_COMPAT=1
 REM - This option allows you to configure the build targets for UnattendGen
 REM   Refer to Microsoft documentation for support of a specific target. Separate targets with
 REM   spaces
@@ -58,6 +64,14 @@ for %%a in (%UNATTENDGEN_BUILD_TARGETS%) do (
 			echo.
 			echo After a .NET version either stops supporting Intel systems or macOS Tahoe, both this flag and the %%a target will be removed
 			echo from this script.
+		) else (
+			dotnet publish -r:%%a --sc -o "bin\release\net10.0\sc\%%a" --framework net10.0
+		)
+	) else if "%%a" == "win-x86" (
+		call :win32warn
+		if !UNATTENDGEN_ADD_WINDOWS_X86_COMPAT! EQU 0 (
+			echo Platform %%a not supported by publish flags.
+			echo Set the UNATTENDGEN_ADD_WINDOWS_X86_COMPAT option in this script to 1 to enable 32-bit builds of UnattendGen for Windows.
 		) else (
 			dotnet publish -r:%%a --sc -o "bin\release\net10.0\sc\%%a" --framework net10.0
 		)
@@ -94,6 +108,15 @@ for %%a in (%UNATTENDGEN_BUILD_TARGETS%) do (
 			dotnet publish -r:%%a --framework net10.0
 			rd "bin\release\net10.0\%%a\publish" /s /q
 		)
+	) else if "%%a" == "win-x86" (
+		call :win32warn
+		if !UNATTENDGEN_ADD_WINDOWS_X86_COMPAT! EQU 0 (
+			echo Platform %%a not supported by publish flags.
+			echo Set the UNATTENDGEN_ADD_WINDOWS_X86_COMPAT option in this script to 1 to enable 32-bit builds of UnattendGen for Windows.
+		) else (
+			dotnet publish -r:%%a --framework net10.0
+			rd "bin\release\net10.0\%%a\publish" /s /q
+		)
 	) else (
 		dotnet publish -r:%%a --framework net10.0
 		rd "bin\release\net10.0\%%a\publish" /s /q
@@ -126,4 +149,11 @@ echo.
 echo %ESC%[30;43mTarget osx-x64 will stop being supported after either .NET drops support for macOS Tahoe,%ESC%[0m
 echo %ESC%[30;43mor Apple stops supporting macOS Tahoe. macOS Golden Gate (27.0) and later stop supporting%ESC%[0m
 echo %ESC%[30;43mIntel-based Macintosh hardware, and so will UnattendGen. Keep this in mind for the future.%ESC%[0m
+exit /b
+
+:win32warn
+for /f %%A in ('echo prompt $E ^| cmd') do set "ESC=%%A"
+echo %ESC%[30;43mTarget win-x86 will stop being supported on Windows Server 2028 and future versions of Windows 11%ESC%[0m
+echo %ESC%[30;43mif WOW64 application compatibility is disabled. In a future, future release, it will stop working as WOW64 support%ESC%[0m
+echo %ESC%[30;43mis fully removed. Keep this in mind for the future.%ESC%[0m
 exit /b
