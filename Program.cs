@@ -1003,7 +1003,7 @@ namespace UnattendGen
                             PESettings = partitionSettings switch
                             {
                                 PartitionSettingsMode.Interactive => new DefaultPESettings(editionGenericChosen ? new UnattendedEditionSettings(new WindowsEdition(genericEdition.Id, genericEdition.DisplayName, genericEdition.ProductKey, true))
-                                                                                                                : editionFirmwareChosen ? new FirmwareEditionSettings() : new CustomEditionSettings(new ProductKey(customKey)), SV_LabConfig),
+                                                                                                                : editionFirmwareChosen ? new FirmwareEditionSettings() : new CustomEditionSettings(new ProductKey(customKey)), SV_LabConfig, UseConfigSet),
                                 PartitionSettingsMode.Unattended => new GeneratePESettings(new UnattendedPartitionSettings(new FixedTargetDiskSettings(0), 
                                     diskZeroSettings.partStyle switch
                                     {
@@ -1018,7 +1018,7 @@ namespace UnattendGen
                                     }), 
                                     new InteractiveInstallFromSettings(), new AutomaticPagingFileSettings(), false, false, true, true, false, false),
                                 _ => new DefaultPESettings(editionGenericChosen ? new UnattendedEditionSettings(new WindowsEdition(genericEdition.Id, genericEdition.DisplayName, genericEdition.ProductKey, true))
-                                                                                : editionFirmwareChosen ? new FirmwareEditionSettings() : new CustomEditionSettings(new ProductKey(customKey)), SV_LabConfig)
+                                                                                : editionFirmwareChosen ? new FirmwareEditionSettings() : new CustomEditionSettings(new ProductKey(customKey)), SV_LabConfig, UseConfigSet)
                             },
                             LockoutSettings = lockout.Enabled ? new CustomLockoutSettings(
                                 lockoutThreshold: lockout.FailedAttempts,
@@ -1061,7 +1061,6 @@ namespace UnattendGen
                             VMwareTools = (virtualMachine == VirtualMachineSolution.VMware_Tools),
                             VirtIoGuestTools = (virtualMachine == VirtualMachineSolution.VirtIO),
                             ParallelsTools = (virtualMachine == VirtualMachineSolution.Parallels),
-                            UseConfigurationSet = UseConfigSet,
                             HidePowerShellWindows = HideScriptWindows,
                             DeleteWindowsOld = true,
                             KeepSensitiveFiles = !noSensitiveFiles
