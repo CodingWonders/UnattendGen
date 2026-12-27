@@ -121,6 +121,34 @@ When running the program with no arguments, it will generate a basic answer file
 |:--:|:--|
 | `--customcomponents` | Configures custom components using a configuration file. If this switch is not specified, UnattendGen will use default configurations and passes |
 
+### Command-line wizard
+
+To make using UnattendGen on the command-line easier, leverage the CLI version, available for all platforms.
+
+**Requirements:** [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell), or Windows PowerShell 5.1 on Windows
+
+```
+pwsh ./cli/UnattendGenCLI.ps1
+```
+
+| Parameter | Action |
+|:--:|:--|
+| `-Target` | Path of the answer file. If this parameter is not passed, the wizard will ask for it |
+| `-Generator` | Path of the UnattendGen program, or of its folder. If this parameter is not passed, the wizard will look for it next to the `cli` folder, in the build folders of the project, in the PATH and, on Windows, in DISMTools |
+
+Press ENTER to accept the value in brackets. Type `:back` to return to the previous page, or `:quit` to leave. Before the answer file is created, you can review your settings and change any page.
+
+On Windows, the wizard can also:
+
+- Show lists and files in windows. Type `?` when you are asked for them
+- Use the regional settings, time zone, name and edition of your computer
+- Suggest the DNS and domain settings of your network when you join a domain
+- Add the starter scripts of DISMTools
+- Open the answer file in File Explorer, Notepad or Windows System Image Manager
+
+> [!NOTE]
+> If you configure disk 0 automatically, UnattendGen does not use the product key, the bypass of the system requirements, or the configuration set. The wizard does not ask for a product key in that case.
+
 ### Graphical User Interfaces
 
 Currently, the only graphical user interface for UnattendGen is built into DISMTools. However, future plans include a cross-platform GUI for Linux and macOS. If you want to help me make it happen, feel free to contribute to this repository.
